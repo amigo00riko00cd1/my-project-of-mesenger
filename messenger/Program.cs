@@ -15,34 +15,23 @@ namespace messenger
 
             WebSocketServer webSocketServer = new WebSocketServer(8080);
 
-            webSocketServer.Events.OnClientConnected += (client) => 
+            webSocketServer.Events.OnClientConnected += (_event) =>
             {
-                Console.WriteLine($"Client connected: {client.EndPoint.Address}:{client.EndPoint.Port}");
+                var client = _event.Client;
+                Console.WriteLine($"Client {client.EndPoint.Address}:{client.EndPoint.Port}: connected.");
             };
 
-            webSocketServer.Events.OnClientDisconnected += (client) => 
+            webSocketServer.Events.OnClientDisconnected += (_event) =>
             {
-                Console.WriteLine($"Client disconnected: {client.EndPoint.Address}:{client.EndPoint.Port}");
+                var client = _event.Client;
+                Console.WriteLine($"Client {client.EndPoint.Address}:{client.EndPoint.Port}: disconnected.");
             };
 
-            webSocketServer.Events.OnMessageFromClient += async (client, clients, message) => 
+            webSocketServer.Events.OnMessageReceived += (_event) =>
             {
-                var data = System.Text.Json.JsonSerializer.Deserialize<ModelMessageForServer>(message);
-
-                var dataForClietn = new ModelMessageForClient()
-                {
-                    Sender = client.EndPoint.Address.ToString(),
-                    Message = data.Message
-                };
-
-                string newData = System.Text.Json.JsonSerializer.Serialize(dataForClietn);
-
-                byte[] buffer = new byte[1024];
-                foreach (var c in clients)
-                {
-                    buffer = System.Text.Encoding.UTF8.GetBytes(newData);
-                    await c.WebSocket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, CancellationToken.None);
-                }
+                var client = _event.Client;
+                var message = _event.Message;
+                Console.WriteLine($"Client {client.EndPoint.Address}:{client.EndPoint.Port}:: sent message => {message}");
             };
 
             await webSocketServer.Start();

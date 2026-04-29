@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.WebSockets;
 using System.Text;
+using System.Text.Json.Nodes;
 using messenger.Events;
 using messenger.Models;
 
@@ -56,7 +57,11 @@ namespace messenger
                     {
                         clients.Add(client);
                     }
-                    Events.TriggerClientConnected(client);
+                    Events.TriggerClientConnected(new EventResources() 
+                    {
+                        Client = client,
+                        Clients = clients
+                    });
 
                     _ = Task.Run(() => HandlerClisnt(client));
                 }
@@ -82,7 +87,15 @@ namespace messenger
                     string message = Encoding.UTF8.GetString(buffer, 0, result.Count);
                     Console.WriteLine(message);
 
-                    Events.TriggerMessageFromClient(client, clients, message);
+                    ModelMessageForServer? modelMessage = System.Text.Json.JsonSerializer.Deserialize<ModelMessageForServer>(message);
+
+                    Events.TriggerMessageReceived(new EventResources 
+                    {
+                        Client = client,
+                        Clients = clients,
+                        Message = modelMessage
+
+                    });
                 }
                 catch (Exception e)
                 {
@@ -95,7 +108,11 @@ namespace messenger
             {
                 clients.Remove(client);
             }
-            Events.TriggerClientDisconnected(client);
+            Events.TriggerClientDisconnected(new EventResources() 
+            {
+                Client = client,
+                Clients = clients
+            });
         }
 
         
