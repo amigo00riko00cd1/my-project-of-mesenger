@@ -11,10 +11,7 @@ namespace messenger
 
             EFDB db = new EFDB();
 
-            foreach (var user in db.Users)
-            {
-                Console.WriteLine($"User: {user.Name}");
-            }
+            db.Database.EnsureCreated();
 
             WebSocketServer webSocketServer = new WebSocketServer(8080);
 

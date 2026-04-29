@@ -9,6 +9,6 @@ namespace messenger.DBModels
         public int Id { get; set; }
         public int ChatId { get; set; }
         public List<Message> Messages { get; set; } = new();
-        public List<User> Users { get; set; } = new();
+        public List<ChatUser> ChatUsers { get; set; } = new();
     }
 }
