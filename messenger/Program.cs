@@ -1,6 +1,7 @@
 ﻿using System.Net.WebSockets;
 using messenger.Data;
 using messenger.Models;
+using messenger.Server;
 
 namespace messenger
 {
@@ -13,7 +14,7 @@ namespace messenger
 
             db.Database.EnsureCreated();
 
-            WebSocketServer webSocketServer = new WebSocketServer(8080);
+            WebSocketServer webSocketServer = new WebSocketServer("localhost", 8080);
 
             webSocketServer.Events.OnClientConnected += (_event) =>
             {

@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using messenger.Events;
 using messenger.Models;
 
-namespace messenger
+namespace messenger.Server
 {
     internal class WebSocketServer
     {
@@ -18,10 +18,10 @@ namespace messenger
         public EventsOfServer Events { get => events; }
         
 
-        public WebSocketServer(int port)
+        public WebSocketServer(string addres = "+", int port = 8080)
         {
             listener = new HttpListener();
-            listener.Prefixes.Add($"http://+:{port}/");
+            listener.Prefixes.Add($"http://{addres}:{port}/");
             clients = new List<ModelClient>();
             events = new EventsOfServer();
         }
